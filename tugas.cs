@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 
+// ================== Kelas Karyawan ==================
 public class Karyawan
 {
     private string nama;
@@ -14,16 +15,6 @@ public class Karyawan
         this.telepon = telepon;
     }
 
-    public void SetNama(string nama) { this.nama = nama; }
-    public string GetNama() { return nama; }
-
-    public void SetAlamat(string alamat) { this.alamat = alamat; }
-    public string GetAlamat() { return alamat; }
-
-    public void SetTelepon(string telepon) { this.telepon = telepon; }
-    public string GetTelepon() { return telepon; }
-
-    // Method virtual gaji agar bisa dioverride
     public virtual double Gaji()
     {
         return 1000000; // default
@@ -35,7 +26,7 @@ public class Karyawan
     }
 }
 
-// ================== Subclass PartTime ==================
+// ================== Kelas PartTime ==================
 public class PartTime : Karyawan
 {
     private int jamKerja;
@@ -55,11 +46,12 @@ public class PartTime : Karyawan
 
     public override string ToString()
     {
-        return base.ToString() + $", Status: Part Time, Jam Kerja: {jamKerja}, Upah: {upah}, Gaji: {Gaji()}";
+        return base.ToString() +
+               $", Status: Part Time, Jam Kerja: {jamKerja}, Upah: {upah}, Gaji: {Gaji()}";
     }
 }
 
-// ================== Subclass FullTime ==================
+// ================== Kelas FullTime ==================
 public class FullTime : Karyawan
 {
     private double gajiBulanan;
@@ -81,7 +73,8 @@ public class FullTime : Karyawan
 
     public override string ToString()
     {
-        return base.ToString() + $", Status: Full Time, Gaji Bulanan: {gajiBulanan}, Lembur: {lamaLembur} x {uangLembur}, Gaji: {Gaji()}";
+        return base.ToString() +
+               $", Status: Full Time, Gaji Bulanan: {gajiBulanan}, Lembur: {lamaLembur} x {uangLembur}, Gaji: {Gaji()}";
     }
 }
 
@@ -91,9 +84,9 @@ public class MainProgram
     public static void Main(string[] args)
     {
         List<Karyawan> daftarKaryawan = new List<Karyawan>();
-        bool jalan = true;
+        bool running = true;
 
-        while (jalan)
+        while (running)
         {
             Console.WriteLine("\n==== MENU UTAMA ====");
             Console.WriteLine("1. Input Data");
@@ -103,56 +96,72 @@ public class MainProgram
 
             if (pilihan == "1")
             {
-                Console.Write("Masukkan Nama   : ");
-                string nama = Console.ReadLine();
-                Console.Write("Masukkan Alamat : ");
-                string alamat = Console.ReadLine();
-                Console.Write("Masukkan Telepon: ");
-                string telepon = Console.ReadLine();
-
-                Console.Write("Masukkan 1 jika Part Time, 2 jika Full Time: ");
-                int status = int.Parse(Console.ReadLine());
-
-                if (status == 1)
+                bool ulangi = true;
+                while (ulangi)
                 {
-                    Console.Write("Masukkan Jam Kerja: ");
-                    int jam = int.Parse(Console.ReadLine());
-                    Console.Write("Masukkan Upah per Jam: ");
-                    double upah = double.Parse(Console.ReadLine());
+                    Console.Write("\nMasukan Nama: ");
+                    string nama = Console.ReadLine();
 
-                    daftarKaryawan.Add(new PartTime(nama, alamat, telepon, jam, upah));
-                }
-                else if (status == 2)
-                {
-                    Console.Write("Masukkan Gaji Bulanan: ");
-                    double gajiBulanan = double.Parse(Console.ReadLine());
-                    Console.Write("Masukkan Uang Lembur: ");
-                    int uangLembur = int.Parse(Console.ReadLine());
-                    Console.Write("Masukkan Lama Lembur: ");
-                    int lamaLembur = int.Parse(Console.ReadLine());
+                    Console.Write("Masukan Alamat: ");
+                    string alamat = Console.ReadLine();
 
-                    daftarKaryawan.Add(new FullTime(nama, alamat, telepon, gajiBulanan, uangLembur, lamaLembur));
-                }
+                    Console.Write("Masukan Telepon: ");
+                    string telepon = Console.ReadLine();
 
-                Console.Write("\nApakah ingin mengulang input data? (y/n): ");
-                string ulang = Console.ReadLine().ToLower();
+                    Console.Write("Masukan Status Karyawan (1 = Part Time, 2 = Full Time): ");
+                    string status = Console.ReadLine();
 
-                if (ulang != "y")
-                {
-                    Console.WriteLine("\n=== DATA KARYAWAN ===");
-                    foreach (var k in daftarKaryawan)
+                    Karyawan k = null;
+
+                    if (status == "1")
                     {
-                        Console.WriteLine(k);
+                        Console.Write("Masukan Jam Kerja: ");
+                        int jamKerja = int.Parse(Console.ReadLine());
+
+                        Console.Write("Masukan Upah per Jam: ");
+                        double upah = double.Parse(Console.ReadLine());
+
+                        k = new PartTime(nama, alamat, telepon, jamKerja, upah);
+                        daftarKaryawan.Add(k);
                     }
-                    jalan = false;
+                    else if (status == "2")
+                    {
+                        Console.Write("Masukan Gaji Bulanan: ");
+                        double gajiBulanan = double.Parse(Console.ReadLine());
+
+                        Console.Write("Masukan Lama Lembur: ");
+                        int lamaLembur = int.Parse(Console.ReadLine());
+
+                        Console.Write("Masukan Uang Lembur per Jam: ");
+                        int uangLembur = int.Parse(Console.ReadLine());
+
+                        k = new FullTime(nama, alamat, telepon, gajiBulanan, uangLembur, lamaLembur);
+                        daftarKaryawan.Add(k);
+                    }
+                    else
+                    {
+                        Console.WriteLine("Status tidak valid!");
+                        continue;
+                    }
+
+                    // tampilkan data yang baru dimasukkan
+                    Console.WriteLine("\n=== DATA BARU BERHASIL DITAMBAHKAN ===");
+                    Console.WriteLine(k);
+
+                    Console.Write("\nApakah ingin mengisi data lagi? (y/n): ");
+                    string jawab = Console.ReadLine().ToLower();
+                    if (jawab != "y") ulangi = false;
                 }
             }
             else if (pilihan == "2")
             {
-                jalan = false;
+                Console.WriteLine("Program selesai. Terima kasih!");
+                running = false;
+            }
+            else
+            {
+                Console.WriteLine("Pilihan tidak valid!");
             }
         }
-
-        Console.WriteLine("Program selesai.");
     }
 }
